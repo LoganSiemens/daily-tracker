@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ACE Daily Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #9ca3af;
+    }
+
+    .date-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      gap: 8px;
+    }
+
+    .date-display {
+      font-weight: 600;
+    }
+
+    .date-buttons button {
+      border: none;
+      background: #1f2937;
+      color: #e5e7eb;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .date-buttons button:hover {
+      background: #4b5563;
+    }
+
+    .card {
+      background: #020617;
+      border-radius: 16px;
+      padding: 14px 14px 12px;
+      margin-bottom: 12px;
+      border: 1px solid #1f2937;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #111827;
+      border: 1px solid #374151;
+      color: #9ca3af;
+    }
+
+    .habit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 6px;
+    }
+
+    .habit-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .habit-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #22c55e;
+      cursor: pointer;
+    }
+
+    .habit-label {
+      flex: 1;
+      line-height: 1.2;
+    }
+
+    .habit-remove {
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .habit-remove:hover {
+      color: #f97373;
+    }
+
+    .habit-input-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .habit-input-row input {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.8rem;
+    }
+
+    .habit-input-row input::placeholder {
+      color: #6b7280;
+    }
+
+    .habit-input-row button {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      background: #22c55e;
+      color: #022c22;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .habit-input-row button:hover {
+      filter: brightness(1.05);
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .progress-bar-wrap {
+      flex: 1;
+      height: 6px;
+      background: #020617;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #111827;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #22c55e;
+      transition: width 0.2s ease;
+    }
+
+    .progress-text {
+      font-size: 0.7rem;
+      color: #9ca3af;
+      white-space: nowrap;
+    }
+
+    /* Tasks */
+    .task-input-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .task-input-row input {
+      flex: 1;
+      padding: 8px;
+      border-radius: 999px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.85rem;
+    }
+
+    .task-input-row input::placeholder {
+      color: #6b7280;
+    }
+
+    .task-input-row button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      background: #22c55e;
+      color: #022c22;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .task-input-row button:hover {
+      filter: brightness(1.05);
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 190px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .task-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #60a5fa;
+      cursor: pointer;
+    }
+
+    .task-text {
+      flex: 1;
+    }
+
+    .task-remove {
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .task-remove:hover {
+      color: #f97373;
+    }
+
+    footer {
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: #6b7280;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .small-pill {
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      padding: 4px 8px;
+      background: transparent;
+      color: inherit;
+      font-size: 0.75rem;
+    }
+
+    #weekly-summary-btn {
+      cursor: pointer;
+    }
+
+    /* Profile toggle */
+    .profile-toggle {
+      display: inline-flex;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      overflow: hidden;
+      background: #020617;
+    }
+
+    .profile-btn {
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      cursor: pointer;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .profile-btn.active {
+      background: #22c55e;
+      color: #022c22;
+      font-weight: 600;
+    }
+
+    /* Weekly summary */
+    .weekly-summary-content {
+      font-size: 0.8rem;
+      color: #d1d5db;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .weekly-summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .weekly-summary-label {
+      color: #9ca3af;
+    }
+
+    @media (max-width: 400px) {
+      h1 {
+        font-size: 1.2rem;
+      }
+      .card {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-row">
+        <div>
+          <h1>ACE Daily Tracker</h1>
+          <div class="subtitle">Custom habits. Your routine. Track it daily.</div>
+        </div>
+        <div>
+          <div class="badge" style="margin-bottom: 4px;" id="active-profile-badge">
+            Profile: Logan
+          </div>
+          <div class="profile-toggle">
+            <button class="profile-btn active" data-profile="logan">Logan</button>
+            <button class="profile-btn" data-profile="bridget">Bridget</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="date-row">
+        <span class="date-display" id="date-display"></span>
+        <div class="date-buttons">
+          <button id="prev-day">&larr; Prev</button>
+          <button id="today-btn">Today</button>
+          <button id="next-day">Next &rarr;</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Morning Habits -->
+    <section class="card" data-section="Morning Routine">
+      <div class="card-header">
+        <span class="card-title">Morning Routine</span>
+        <span class="badge">Own the morning</span>
+      </div>
+      <div class="habit-list"></div>
+      <div class="habit-input-row">
+        <input type="text" class="habit-input" data-section="Morning Routine" placeholder="Add morning habit (ex: Prayer, Gym)" />
+        <button class="habit-add-btn" data-section="Morning Routine">Add</button>
+      </div>
+      <div class="progress-row">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="morning-progress-bar"></div>
+        </div>
+        <span class="progress-text" id="morning-progress-text">0 / 0</span>
+      </div>
+    </section>
+
+    <!-- Business -->
+    <section class="card" data-section="Business">
+      <div class="card-header">
+        <span class="card-title">Business Activity</span>
+        <span class="badge">Money moves</span>
+      </div>
+      <div class="habit-list"></div>
+      <div class="habit-input-row">
+        <input type="text" class="habit-input" data-section="Business" placeholder="Add business habit (ex: 40 convos)" />
+        <button class="habit-add-btn" data-section="Business">Add</button>
+      </div>
+      <div class="progress-row">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="business-progress-bar"></div>
+        </div>
+        <span class="progress-text" id="business-progress-text">0 / 0</span>
+      </div>
+    </section>
+
+    <!-- Growth -->
+    <section class="card" data-section="Growth">
+      <div class="card-header">
+        <span class="card-title">Learning & Growth</span>
+        <span class="badge">Sharpen the sword</span>
+      </div>
+      <div class="habit-list"></div>
+      <div class="habit-input-row">
+        <input type="text" class="habit-input" data-section="Growth" placeholder="Add growth habit (ex: Read 10 min)" />
+        <button class="habit-add-btn" data-section="Growth">Add</button>
+      </div>
+      <div class="progress-row">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="growth-progress-bar"></div>
+        </div>
+        <span class="progress-text" id="growth-progress-text">0 / 0</span>
+      </div>
+    </section>
+
+    <!-- Health -->
+    <section class="card" data-section="Health & Personal">
+      <div class="card-header">
+        <span class="card-title">Health & Personal</span>
+        <span class="badge">Long game</span>
+      </div>
+      <div class="habit-list"></div>
+      <div class="habit-input-row">
+        <input type="text" class="habit-input" data-section="Health & Personal" placeholder="Add health habit (ex: Protein, Steps)" />
+        <button class="habit-add-btn" data-section="Health & Personal">Add</button>
+      </div>
+      <div class="progress-row">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="health-progress-bar"></div>
+        </div>
+        <span class="progress-text" id="health-progress-text">0 / 0</span>
+      </div>
+    </section>
+
+    <!-- Tasks -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Today’s Tasks</span>
+        <span class="badge">Income-producing first</span>
+      </div>
+      <div class="task-input-row">
+        <input id="new-task-input" type="text" placeholder="Add task (ex: 3 fast-start calls)" />
+        <button id="add-task-btn">Add</button>
+      </div>
+      <div class="task-list" id="task-list"></div>
+    </section>
+
+    <!-- Weekly Summary -->
+    <section class="card" id="weekly-summary-card">
+      <div class="card-header">
+        <span class="card-title">Weekly Summary</span>
+        <span class="badge" id="weekly-summary-range">Last 7 days</span>
+      </div>
+      <div id="weekly-summary-content" class="weekly-summary-content">
+        <div class="subtitle">Tap "Weekly Summary" below to calculate for this profile.</div>
+      </div>
+    </section>
+
+    <footer>
+      <span class="small-pill" id="total-habits-pill">Habits: 0 / 0</span>
+      <span class="small-pill" id="tasks-pill">Tasks: 0 / 0</span>
+      <button class="small-pill" id="weekly-summary-btn">Weekly Summary</button>
+    </footer>
+  </div>
+
+  <script>
+    let currentDate = new Date();
+    let currentTasks = [];
+    let currentProfile = "logan"; // "logan" or "bridget"
+    let habitDefinitions = []; // {id, label, section}
+
+    function getDateKey(date) {
+      return date.toISOString().slice(0, 10); // YYYY-MM-DD
+    }
+
+    function formatDisplayDate(date) {
+      return date.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      });
+    }
+
+    function storageKeyForDay(date, profile = currentProfile) {
+      return "profile_" + profile + "_day_" + getDateKey(date);
+    }
+
+    function storageKeyForHabits(profile = currentProfile) {
+      return "profile_" + profile + "_habits";
+    }
+
+    function loadHabitDefinitions(profile = currentProfile) {
+      const raw = localStorage.getItem(storageKeyForHabits(profile));
+      if (!raw) {
+        habitDefinitions = [];
+        return;
+      }
+      try {
+        habitDefinitions = JSON.parse(raw) || [];
+      } catch {
+        habitDefinitions = [];
+      }
+    }
+
+    function saveHabitDefinitions(profile = currentProfile) {
+      localStorage.setItem(storageKeyForHabits(profile), JSON.stringify(habitDefinitions));
+    }
+
+    function renderHabits() {
+      const sections = document.querySelectorAll("section[data-section]");
+      sections.forEach((sectionEl) => {
+        const sectionName = sectionEl.getAttribute("data-section");
+        const listEl = sectionEl.querySelector(".habit-list");
+        listEl.innerHTML = "";
+        const sectionHabits = habitDefinitions.filter(function (h) {
+          return h.section === sectionName;
+        });
+        sectionHabits.forEach(function (habit) {
+          const row = document.createElement("div");
+          row.className = "habit-item";
+          row.innerHTML =
+            '<input type="checkbox" class="habit-checkbox" data-habit-id="' + habit.id + '">' +
+            '<span class="habit-label">' + habit.label + "</span>" +
+            '<button class="habit-remove" data-habit-id="' + habit.id + '">&times;</button>';
+          listEl.appendChild(row);
+        });
+      });
+    }
+
+    function renderTasks() {
+      const listEl = document.getElementById("task-list");
+      listEl.innerHTML = "";
+      currentTasks.forEach(function (task, index) {
+        const row = document.createElement("div");
+        row.className = "task-item";
+        row.innerHTML =
+          '<input type="checkbox" class="task-checkbox" data-index="' + index + '" ' +
+          (task.done ? "checked" : "") + ">" +
+          '<span class="task-text">' + task.text + "</span>" +
+          '<button class="task-remove" data-index="' + index + '">&times;</button>';
+        listEl.appendChild(row);
+      });
+      updateTaskPill();
+    }
+
+    function loadDay(date) {
+      const key = storageKeyForDay(date);
+      const raw = localStorage.getItem(key);
+      let state;
+      if (raw) {
+        try {
+          state = JSON.parse(raw);
+        } catch {
+          state = {};
+        }
+      } else {
+        state = {};
+      }
+
+      const habitStates = state.habits || {};
+      const taskState = state.tasks || [];
+
+      document.querySelectorAll(".habit-checkbox").forEach(function (cb) {
+        const id = cb.dataset.habitId;
+        cb.checked = !!habitStates[id];
+      });
+
+      currentTasks = taskState;
+      renderTasks();
+      updateAllProgress();
+      updateDateUI();
+      updateProfileBadge();
+    }
+
+    function saveDay() {
+      const key = storageKeyForDay(currentDate);
+      const habitsState = {};
+      document.querySelectorAll(".habit-checkbox").forEach(function (cb) {
+        const id = cb.dataset.habitId;
+        habitsState[id] = cb.checked;
+      });
+
+      const state = {
+        habits: habitsState,
+        tasks: currentTasks,
+      };
+      localStorage.setItem(key, JSON.stringify(state));
+      updateAllProgress();
+    }
+
+    function updateSectionProgress(sectionName, barId, textId) {
+      const sectionEl = document.querySelector('section[data-section="' + sectionName + '"]');
+      if (!sectionEl) return;
+
+      const checkboxes = sectionEl.querySelectorAll(".habit-checkbox");
+      const total = checkboxes.length;
+      let done = 0;
+      checkboxes.forEach(function (cb) {
+        if (cb.checked) done++;
+      });
+
+      const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+      const bar = document.getElementById(barId);
+      const text = document.getElementById(textId);
+      if (bar) bar.style.width = percent + "%";
+      if (text) text.textContent = done + " / " + total;
+    }
+
+    function updateTotalHabitPill() {
+      const total = habitDefinitions.length;
+      let done = 0;
+      document.querySelectorAll(".habit-checkbox").forEach(function (cb) {
+        if (cb.checked) done++;
+      });
+      const pill = document.getElementById("total-habits-pill");
+      pill.textContent = "Habits: " + done + " / " + total;
+    }
+
+    function updateTaskPill() {
+      const total = currentTasks.length;
+      const done = currentTasks.filter(function (t) { return t.done; }).length;
+      const pill = document.getElementById("tasks-pill");
+      pill.textContent = "Tasks: " + done + " / " + total;
+    }
+
+    function updateAllProgress() {
+      updateSectionProgress("Morning Routine", "morning-progress-bar", "morning-progress-text");
+      updateSectionProgress("Business", "business-progress-bar", "business-progress-text");
+      updateSectionProgress("Growth", "growth-progress-bar", "growth-progress-text");
+      updateSectionProgress("Health & Personal", "health-progress-bar", "health-progress-text");
+      updateTotalHabitPill();
+      updateTaskPill();
+    }
+
+    function updateDateUI() {
+      const display = document.getElementById("date-display");
+      display.textContent = formatDisplayDate(currentDate);
+    }
+
+    function updateProfileBadge() {
+      const badge = document.getElementById("active-profile-badge");
+      badge.textContent = "Profile: " + (currentProfile === "logan" ? "Logan" : "Bridget");
+    }
+
+    function setActiveProfileButton() {
+      document.querySelectorAll(".profile-btn").forEach(function (btn) {
+        if (btn.dataset.profile === currentProfile) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+    }
+
+    function computeWeeklySummary() {
+      const profileName = currentProfile === "logan" ? "Logan" : "Bridget";
+      const contentEl = document.getElementById("weekly-summary-content");
+      const rangeEl = document.getElementById("weekly-summary-range");
+
+      const end = new Date(currentDate);
+      const start = new Date(currentDate);
+      start.setDate(end.getDate() - 6);
+
+      rangeEl.textContent = formatDisplayDate(start) + " - " + formatDisplayDate(end);
+
+      let daysConsidered = 0;
+      let daysTracked = 0;
+      let totalHabitSlots = 0;
+      let completedHabits = 0;
+      let tasksCreated = 0;
+      let tasksCompleted = 0;
+
+      const defs = habitDefinitions.slice();
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(end);
+        d.setDate(end.getDate() - i);
+        daysConsidered++;
+
+        const raw = localStorage.getItem(storageKeyForDay(d, currentProfile));
+        if (!raw) {
+          totalHabitSlots += defs.length;
+          continue;
+        }
+
+        let state;
+        try {
+          state = JSON.parse(raw);
+        } catch {
+          state = {};
+        }
+
+        const habits = state.habits || {};
+        const tasks = state.tasks || [];
+
+        const hasHabitData = defs.some(function (h) { return !!habits[h.id]; });
+        const hasTasksData = tasks.length > 0;
+
+        if (hasHabitData || hasTasksData) {
+          daysTracked++;
+        }
+
+        totalHabitSlots += defs.length;
+        defs.forEach(function (h) {
+          if (habits[h.id]) completedHabits++;
+        });
+
+        tasksCreated += tasks.length;
+        tasksCompleted += tasks.filter(function (t) { return t.done; }).length;
+      }
+
+      const habitCompletionRate = totalHabitSlots
+        ? Math.round((completedHabits / totalHabitSlots) * 100)
+        : 0;
+      const avgHabitsPerDay = daysConsidered
+        ? (completedHabits / daysConsidered).toFixed(1)
+        : "0.0";
+      const taskCompletionRate = tasksCreated
+        ? Math.round((tasksCompleted / tasksCreated) * 100)
+        : 0;
+
+      contentEl.innerHTML = ""
+        + '<div class="weekly-summary-row">'
+        +   '<span class="weekly-summary-label">Profile</span>'
+        +   "<span>" + profileName + "</span>"
+        + "</div>"
+        + '<div class="weekly-summary-row">'
+        +   '<span class="weekly-summary-label">Days tracked</span>'
+        +   "<span>" + daysTracked + " / " + daysConsidered + "</span>"
+        + "</div>"
+        + '<div class="weekly-summary-row">'
+        +   '<span class="weekly-summary-label">Habits done</span>'
+        +   "<span>" + completedHabits + " total (" + habitCompletionRate + "%)</span>"
+        + "</div>"
+        + '<div class="weekly-summary-row">'
+        +   '<span class="weekly-summary-label">Avg habits/day</span>'
+        +   "<span>" + avgHabitsPerDay + "</span>"
+        + "</div>"
+        + '<div class="weekly-summary-row">'
+        +   '<span class="weekly-summary-label">Tasks finished</span>'
+        +   "<span>" + tasksCompleted + " / " + tasksCreated + " (" + taskCompletionRate + "%)</span>"
+        + "</div>";
+    }
+
+    function addHabit(sectionName, label) {
+      if (!label) return;
+      const id = "h_" + Date.now() + "_" + Math.random().toString(16).slice(2);
+      habitDefinitions.push({
+        id: id,
+        label: label,
+        section: sectionName
+      });
+      saveHabitDefinitions();
+      renderHabits();
+      loadDay(currentDate); // re-apply checked states
+    }
+
+    function removeHabit(habitId) {
+      habitDefinitions = habitDefinitions.filter(function (h) {
+        return h.id !== habitId;
+      });
+      saveHabitDefinitions();
+      renderHabits();
+      loadDay(currentDate);
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      loadHabitDefinitions();
+      renderHabits();
+      updateDateUI();
+      setActiveProfileButton();
+      loadDay(currentDate);
+
+      // Habit checkbox changes
+      document.addEventListener("change", function (e) {
+        if (e.target.classList.contains("habit-checkbox")) {
+          saveDay();
+        }
+        if (e.target.classList.contains("task-checkbox")) {
+          const idx = Number(e.target.dataset.index);
+          if (!Number.isNaN(idx)) {
+            currentTasks[idx].done = e.target.checked;
+            saveDay();
+          }
+        }
+      });
+
+      // Habit add
+      document.addEventListener("click", function (e) {
+        if (e.target.classList.contains("habit-add-btn")) {
+          const section = e.target.dataset.section;
+          const input = document.querySelector('.habit-input[data-section="' + section + '"]');
+          if (!input) return;
+          const text = input.value.trim();
+          if (!text) return;
+          addHabit(section, text);
+          input.value = "";
+        }
+      });
+
+      // Habit remove
+      document.addEventListener("click", function (e) {
+        if (e.target.classList.contains("habit-remove")) {
+          const id = e.target.dataset.habitId;
+          if (!id) return;
+          removeHabit(id);
+        }
+      });
+
+      // Task remove
+      document.addEventListener("click", function (e) {
+        if (e.target.classList.contains("task-remove")) {
+          const idx = Number(e.target.dataset.index);
+          if (!Number.isNaN(idx)) {
+            currentTasks.splice(idx, 1);
+            renderTasks();
+            saveDay();
+          }
+        }
+      });
+
+      // Add task
+      document.getElementById("add-task-btn").addEventListener("click", function () {
+        const input = document.getElementById("new-task-input");
+        const text = input.value.trim();
+        if (!text) return;
+        currentTasks.push({ text: text, done: false });
+        input.value = "";
+        renderTasks();
+        saveDay();
+      });
+
+      document.getElementById("new-task-input").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          document.getElementById("add-task-btn").click();
+        }
+      });
+
+      // Date navigation
+      document.getElementById("prev-day").addEventListener("click", function () {
+        currentDate.setDate(currentDate.getDate() - 1);
+        loadHabitDefinitions(); // habits are profile-wide, still good to reload in case changed on another date
+        renderHabits();
+        loadDay(currentDate);
+      });
+
+      document.getElementById("next-day").addEventListener("click", function () {
+        currentDate.setDate(currentDate.getDate() + 1);
+        loadHabitDefinitions();
+        renderHabits();
+        loadDay(currentDate);
+      });
+
+      document.getElementById("today-btn").addEventListener("click", function () {
+        currentDate = new Date();
+        loadHabitDefinitions();
+        renderHabits();
+        loadDay(currentDate);
+      });
+
+      // Profile toggle
+      document.querySelectorAll(".profile-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const newProfile = btn.dataset.profile;
+          if (newProfile === currentProfile) return;
+
+          currentProfile = newProfile;
+          setActiveProfileButton();
+          updateProfileBadge();
+          loadHabitDefinitions();
+          renderHabits();
+          loadDay(currentDate);
+        });
+      });
+
+      // Weekly summary button
+      document.getElementById("weekly-summary-btn").addEventListener("click", function () {
+        computeWeeklySummary();
+      });
+    });
+  </script>
+</body>
+</html>
